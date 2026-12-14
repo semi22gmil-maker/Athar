@@ -2,7 +2,7 @@
 
 > **Smart Missing Persons Platform — منصة ذكية للإبلاغ عن المفقودين والعثور عليهم**
 
-[![Status](https://img.shields.io/badge/Status-Phase%203%20%E2%80%94%20Design-blue)](docs/00-progress-table.md)
+[![Status](https://img.shields.io/badge/Status-Phase%204%20%E2%80%94%20UI%20Prototype-blue)](docs/00-progress-table.md)
 [![Docs](https://img.shields.io/badge/docs-Arabic%20RTL-green)](docs/)
 [![License](https://img.shields.io/badge/Academic-Project-lightgrey)](#)
 
@@ -229,7 +229,10 @@ Athar/
 │   ├── 04-erd.md
 │   ├── 05-architecture-diagram.md
 │   ├── 06-activity-diagrams.md
-│   └── 07-sequence-diagrams.md
+│   ├── 07-sequence-diagrams.md
+│   └── 08-ui-ux-design.md    # نظام التصميم + جرد الـ31 شاشة
+├── prototype/
+│   └── index.html            # النموذج الأولي التفاعلي — 18 شاشة (افتحيه في المتصفح)
 ├── backend/                  # NestJS (المرحلة 6+) — لم يُنشأ بعد
 ├── frontend/                 # React + TS (المرحلة 9+) — لم يُنشأ بعد
 └── .github/workflows/        # GitHub Actions (المرحلة 12) — لم يُنشأ بعد
@@ -249,8 +252,8 @@ Athar/
 |---|---|---|
 | 1 | التحليل والمقترح | ✅ مكتملة |
 | 2 | SRS | ✅ مكتملة |
-| 3 | مخططات التصميم (Use Case · ERD · Architecture · Activity · Sequence) | 🔎 قيد المراجعة |
-| 4 | تصميم الواجهات UI/UX | ⬜ التالية |
+| 3 | مخططات التصميم (Use Case · ERD · Architecture · Activity · Sequence) | ✅ مكتملة (معتمدة) |
+| 4 | تصميم الواجهات UI/UX + النموذج التفاعلي | 🔎 قيد المراجعة |
 | 5–13 | الإعداد · Backend · قاعدة البيانات · Auth · Frontend · الاختبار · الفروع · CI/CD · التسليم | ⬜ قادمة |
 
 > التفاصيل والمهمات والأخطاء: [`docs/00-progress-table.md`](docs/00-progress-table.md)

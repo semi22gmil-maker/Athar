@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATHAR — النموذج الأولي للواجهة (UI Prototype)</title>
+<style>
+:root{
+  --primary:#0E5C63; --primary-dark:#0A454A; --primary-light:#E4F1F1;
+  --bg:#F5F7F7; --surface:#FFFFFF; --text:#16232B; --muted:#5B6B73; --border:#DCE5E6;
+  --amber-bg:#FEF3C7; --amber-tx:#92400E;
+  --green-bg:#DCFCE7; --green-tx:#14532D;
+  --gray-bg:#E5E7EB; --gray-tx:#374151;
+  --danger:#B91C1C; --danger-bg:#FEE2E2;
+  --r:12px; --shadow:0 1px 3px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;background:#233136;color:var(--text);font-size:16px;line-height:1.55}
+button,input,select,textarea{font-family:inherit;font-size:16px}
+img{max-width:100%}
+
+/* ===== هيكل التطبيق (إطار هاتف) ===== */
+#app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;box-shadow:0 0 40px rgba(0,0,0,.35);padding-bottom:76px}
+.proto-banner{background:#7C2D12;color:#FFEDD5;font-size:12px;text-align:center;padding:6px 10px;position:sticky;top:0;z-index:60}
+.lang-switch{position:absolute;top:44px;left:12px;z-index:55;background:var(--surface);border:1px solid var(--border);border-radius:999px;font-size:12px;overflow:hidden;box-shadow:var(--shadow)}
+.lang-switch button{border:0;background:transparent;padding:5px 10px;cursor:pointer;color:var(--muted);min-height:30px}
+.lang-switch button.on{background:var(--primary);color:#fff}
+.index-btn{position:absolute;top:44px;right:12px;z-index:55;background:var(--primary);color:#fff;border:0;border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer;min-height:34px;box-shadow:var(--shadow)}
+.index-panel{position:fixed;inset:0;background:rgba(10,20,24,.75);z-index:100;display:none;overflow:auto;padding:24px 16px}
+.index-panel.open{display:block}
+.index-inner{max-width:520px;margin:40px auto;background:var(--surface);border-radius:16px;padding:20px}
+.index-inner h3{margin-bottom:12px;color:var(--primary)}
+.index-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.index-grid button{border:1px solid var(--border);background:var(--bg);border-radius:10px;padding:10px;text-align:right;cursor:pointer;min-height:44px;font-size:13px;color:var(--text)}
+.index-grid button:hover{background:var(--primary-light);border-color:var(--primary)}
+.index-grid .grp{grid-column:1/-1;font-size:12px;color:var(--muted);margin-top:8px;font-weight:bold}
+
+/* ===== الشاشات ===== */
+.screen{display:none;padding:56px 16px 24px}
+.screen.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;min-height:44px}
+.topbar h1{font-size:20px;flex:1}
+.back{background:var(--surface);border:1px solid var(--border);border-radius:10px;width:44px;height:44px;cursor:pointer;font-size:18px;color:var(--text)}
+.back:hover{background:var(--primary-light)}
+
+/* ===== مكونات ===== */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-bottom:12px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border-radius:var(--r);border:0;font-weight:bold;cursor:pointer;font-size:16px;padding:10px 16px}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-outline{background:var(--surface);color:var(--primary);border:2px solid var(--primary)}
+.btn-outline:hover{background:var(--primary-light)}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-row{display:flex;gap:10px;margin-top:12px}
+.btn-row .btn{flex:1}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:14px;font-weight:bold;margin-bottom:6px;color:var(--text)}
+.field .req{color:var(--danger)}
+.field input,.field select,.field textarea{width:100%;min-height:48px;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;background:var(--surface);color:var(--text)}
+.field textarea{min-height:88px;resize:vertical}
+.field input:focus,.field textarea:focus,.field select:focus{outline:2px solid var(--primary);border-color:var(--primary)}
+.field .hint{font-size:12px;color:var(--muted);margin-top:4px}
+.field .err{display:none;font-size:13px;color:var(--danger);margin-top:4px;background:var(--danger-bg);border-radius:8px;padding:6px 8px}
+.field.invalid input,.field.invalid textarea,.field.invalid select{border-color:var(--danger)}
+.field.invalid .err{display:block}
+.radio-row{display:flex;gap:8px;flex-wrap:wrap}
+.radio-row label{display:flex;align-items:center;gap:6px;border:1.5px solid var(--border);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer;font-weight:normal;font-size:14px;background:var(--surface);margin:0}
+.radio-row input{accent-color:var(--primary);width:18px;height:18px;min-height:auto}
+.radio-row label:has(input:checked){border-color:var(--primary);background:var(--primary-light)}
+
+/* Badges — لون + أيقونة + نص (NFR-06) */
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:bold;white-space:nowrap}
+.badge.search{background:var(--amber-bg);color:var(--amber-tx)}
+.badge.found{background:var(--green-bg);color:var(--green-tx)}
+.badge.closed{background:var(--gray-bg);color:var(--gray-tx)}
+.chip{display:inline-flex;align-items:center;gap:5px;background:var(--primary-light);color:var(--primary-dark);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:bold;margin:0 0 6px 6px}
+.ref{font-family:ui-monospace,Consolas,monospace;direction:ltr;unicode-bidi:embed;background:var(--primary-light);color:var(--primary-dark);border-radius:8px;padding:3px 8px;font-size:14px;font-weight:bold;display:inline-block}
+
+/* صور مصغّرة */
+.thumb{width:56px;height:56px;border-radius:10px;background:var(--primary-light);color:var(--primary-dark);display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:20px;flex-shrink:0;overflow:hidden}
+.thumb.sm{width:44px;height:44px;font-size:16px;border-radius:8px}
+
+/* بطاقات القوائم */
+.rcard{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px;box-shadow:var(--shadow);margin-bottom:10px}
+.rcard .info{flex:1;min-width:0}
+.rcard .info h4{font-size:15px;margin-bottom:3px}
+.rcard .info .meta{font-size:12px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.rcard .open{background:var(--primary);color:#fff;border:0;border-radius:9px;min-height:40px;padding:0 14px;cursor:pointer;font-size:13px;font-weight:bold;flex-shrink:0}
+.rcard .open:hover{background:var(--primary-dark)}
+
+/* Timeline */
+.timeline{position:relative;padding-right:22px;margin-top:8px}
+.timeline::before{content:"";position:absolute;right:7px;top:6px;bottom:6px;width:2px;background:var(--border)}
+.tl-item{position:relative;padding-bottom:16px}
+.tl-item:last-child{padding-bottom:0}
+.tl-item::before{content:"";position:absolute;right:-22px;top:5px;width:16px;height:16px;border-radius:50%;background:var(--surface);border:3px solid var(--primary)}
+.tl-item .tl-t{font-size:14px;font-weight:bold}
+.tl-item .tl-m{font-size:12px;color:var(--muted)}
+.tl-item .tl-n{font-size:13px;background:var(--bg);border-radius:8px;padding:6px 8px;margin-top:4px}
+
+/* إحصاءات */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 8px;text-align:center;box-shadow:var(--shadow)}
+.stat .n{font-size:26px;font-weight:bold;color:var(--primary)}
+.stat .l{font-size:11px;color:var(--muted);margin-top:2px}
+.bar-row{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:8px}
+.bar-row .lbl{width:70px;flex-shrink:0}
+.bar{flex:1;height:14px;background:var(--bg);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--primary);border-radius:999px}
+.bar.o i{background:#C2830B}
+
+/* محادثة */
+.chat{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.bub{max-width:80%;padding:10px 14px;border-radius:14px;font-size:14px}
+.bub.them{background:var(--surface);border:1px solid var(--border);align-self:flex-start;border-top-right-radius:4px}
+.bub.me{background:var(--primary);color:#fff;align-self:flex-end;border-top-left-radius:4px}
+.bub .t{font-size:10px;opacity:.7;margin-top:3px;text-align:left}
+.chat-input{display:flex;gap:8px}
+.chat-input input{flex:1;min-height:48px;border:1.5px solid var(--border);border-radius:999px;padding:0 16px}
+.chat-input button{width:48px;height:48px;border-radius:50%;border:0;background:var(--primary);color:#fff;font-size:18px;cursor:pointer;flex-shrink:0}
+
+/* إشعارات */
+.ntf{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px;margin-bottom:8px;cursor:pointer;box-shadow:var(--shadow)}
+.ntf.unread{border-right:4px solid var(--primary)}
+.ntf .ic{width:38px;height:38px;border-radius:50%;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.ntf .tx{flex:1}
+.ntf .tx b{font-size:14px}
+.ntf .tx p{font-size:13px;color:var(--muted)}
+.ntf .tx .ago{font-size:11px;color:var(--muted)}
+
+/* خريطة (مكان محجوز لـ Leaflet) */
+.map-ph{height:190px;border-radius:var(--r);border:1.5px solid var(--border);position:relative;overflow:hidden;background:
+  linear-gradient(90deg,rgba(14,92,99,.07) 1px,transparent 1px) 0 0/36px 36px,
+  linear-gradient(rgba(14,92,99,.07) 1px,transparent 1px) 0 0/36px 36px,
+  linear-gradient(135deg,#EAF3F1 25%,#E3EDE8 25%,#E3EDE8 50%,#EAF3F1 50%,#EAF3F1 75%,#E3EDE8 75%) 0 0/56px 56px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;margin-bottom:12px}
+.map-ph .pin{font-size:34px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3));animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.map-ph .cap{font-size:12px;background:rgba(255,255,255,.92);border-radius:999px;padding:4px 12px;color:var(--muted);border:1px solid var(--border)}
+.seg{display:flex;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:4px;gap:4px;margin-bottom:12px}
+.seg button{flex:1;min-height:40px;border:0;background:transparent;border-radius:8px;cursor:pointer;font-size:14px;font-weight:bold;color:var(--muted)}
+.seg button.on{background:var(--surface);color:var(--primary);box-shadow:var(--shadow)}
+
+/* شريط تنقّل المستخدم */
+.user-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--surface);border-top:1px solid var(--border);display:none;z-index:50}
+.user-nav.show{display:flex}
+.user-nav button{flex:1;border:0;background:transparent;padding:8px 2px 10px;cursor:pointer;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:60px}
+.user-nav button .ic{font-size:20px}
+.user-nav button.on{color:var(--primary);font-weight:bold}
+.user-nav button.create .ic{background:var(--primary);color:#fff;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;margin-top:-14px;box-shadow:0 3px 8px rgba(14,92,92,.4)}
+
+/* ترويسة الجهة المختصة */
+.admin-nav{display:flex;gap:4px;background:var(--primary);border-radius:12px;padding:6px;margin-bottom:14px;overflow-x:auto}
+.admin-nav button{flex:1;border:0;background:transparent;color:#CFE8E8;min-height:40px;border-radius:8px;cursor:pointer;font-size:12.5px;font-weight:bold;padding:0 6px;white-space:nowrap}
+.admin-nav button.on{background:#fff;color:var(--primary-dark)}
+
+/* شاشة البداية والدخول */
+.hero{background:linear-gradient(160deg,var(--primary) 0%,var(--primary-dark) 100%);color:#fff;border-radius:18px;padding:32px 20px;text-align:center;margin-bottom:16px}
+.hero .logo{font-size:44px;margin-bottom:6px}
+.hero h1{font-size:30px;letter-spacing:1px}
+.hero .sub{font-size:14px;opacity:.9;margin-top:6px}
+.hero .tag{display:inline-block;background:rgba(255,255,255,.15);border-radius:999px;font-size:12px;padding:5px 14px;margin-top:14px}
+.choice{display:flex;flex-direction:column;gap:10px}
+.choice button{display:flex;align-items:center;gap:12px;background:var(--surface);border:2px solid var(--border);border-radius:var(--r);padding:16px;cursor:pointer;text-align:right;min-height:76px;font-size:16px;font-weight:bold;color:var(--text)}
+.choice button:hover{border-color:var(--primary);background:var(--primary-light)}
+.choice button .ic{width:48px;height:48px;border-radius:12px;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.choice button small{display:block;font-weight:normal;font-size:12.5px;color:var(--muted);margin-top:2px}
+.steps{display:flex;gap:6px;margin-bottom:16px}
+.steps i{flex:1;height:5px;border-radius:99px;background:var(--border)}
+.steps i.on{background:var(--primary)}
+.privacy-note{font-size:12.5px;background:var(--primary-light);color:var(--primary-dark);border-radius:10px;padding:10px 12px;margin-bottom:12px;display:flex;gap:8px}
+.muted{color:var(--muted);font-size:13px}
+.center{text-align:center}
+.mt{margin-top:12px}
+.success-ic{width:84px;height:84px;border-radius:50%;background:var(--green-bg);color:var(--green-tx);font-size:42px;display:flex;align-items:center;justify-content:center;margin:12px auto}
+.match-cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.match-cmp .mc{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;font-size:12.5px}
+.match-cmp .mc h5{font-size:12px;color:var(--muted);margin-bottom:6px}
+.match-cmp .mc .row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed var(--border)}
+.match-cmp .mc .row:last-child{border:0}
+.score{font-size:30px;font-weight:bold;color:var(--primary);text-align:center}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:#16232B;color:#fff;padding:12px 20px;border-radius:999px;font-size:14px;opacity:0;transition:.3s;z-index:200;max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.demo-tag{font-size:10px;background:#7C2D12;color:#FFEDD5;border-radius:6px;padding:2px 7px;vertical-align:middle;margin-right:4px;font-weight:bold}
+@media (max-width:400px){.stat-grid{grid-template-columns:repeat(3,1fr)}.index-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="proto-banner">⚠️ نموذج أولي للتصميم — <b>بيانات توضيحية فقط</b> — لا ينفّذ عمليات فعلية · التطبيق الحقيقي يقرأ من قاعدة البيانات (FR-19)</div>
+
+<div class="lang-switch" title="NFR-09 — الترجمة الفعلية عبر i18n في المرحلة 9">
+  <button class="on" onclick="toast('الواجهة الحالية عربية RTL — الإنجليزية تُفعَّل عبر i18n في المرحلة 9 (NFR-09)')">AR</button>
+  <button onclick="toast('EN — الترجمة الكاملة عبر i18n في المرحلة 9 (NFR-09)')">EN</button>
+</div>
+
+<button class="index-btn" onclick="toggleIndex()">فهرس الشاشات ☰</button>
+
+<!-- ============ فهرس الشاشات ============ -->
+<div class="index-panel" id="indexPanel">
+  <div class="index-inner">
+    <h3>فهرس الشاشات — 18 شاشة</h3>
+    <p class="muted" style="margin-bottom:10px">اضغطي أي شاشة للانتقال المباشر إليها</p>
+    <div class="index-grid">
+      <div class="grp">مسار الزائر والدخول</div>
+      <button onclick="go('start')">U-01 شاشة البداية</button>
+      <button onclick="go('login')">U-02 تسجيل الدخول</button>
+      <button onclick="go('authLogin')">A-01 دخول الجهة</button>
+      <div class="grp">مسار المستخدم — الإبلاغ</div>
+      <button onclick="go('home')">U-04 الصفحة الرئيسية</button>
+      <button onclick="go('path')">U-05 اختيار المسار</button>
+      <button onclick="go('form')">U-06/U-12 نموذج البلاغ</button>
+      <button onclick="go('location')">U-07 تحديد الموقع</button>
+      <button onclick="go('review')">U-08 مراجعة البلاغ</button>
+      <button onclick="go('success')">U-09 نجاح الإرسال</button>
+      <div class="grp">مسار المستخدم — المتابعة</div>
+      <button onclick="go('details')">U-10 تفاصيل البلاغ</button>
+      <button onclick="go('lists')">U-14/U-15 القوائم</button>
+      <button onclick="go('search')">U-16 البحث والتصفية</button>
+      <button onclick="go('messages')">U-19/U-20 المحادثات</button>
+      <button onclick="go('notifications')">U-21 التنبيهات</button>
+      <div class="grp">مسار الجهة المختصة</div>
+      <button onclick="go('dashboard')">A-02 لوحة التحكم</button>
+      <button onclick="go('adminReports')">A-03 إدارة البلاغات</button>
+      <button onclick="go('adminDetail')">A-06/A-07 تفاصيل + الحالة</button>
+      <button onclick="go('matching')">A-08 المطابقة الذكية</button>
+    </div>
+    <div class="btn-row"><button class="btn btn-ghost" onclick="toggleIndex()">إغلاق</button></div>
+  </div>
+</div>
+
+<div id="app">
+
+<!-- ============ U-01 شاشة البداية ============ -->
+<section class="screen active" id="scr-start" data-area="guest">
+  <div class="hero" style="margin-top:24px">
+    <div class="logo">👣</div>
+    <h1>أثـر</h1>
+    <div class="sub">منصة ذكية للإبلاغ عن المفقودين والعثور عليهم</div>
+    <div class="tag">🔒 بلاغك برقم مرجعي · حالة تُتابع حتى الإغلاق</div>
+  </div>
+  <div class="choice">
+    <button onclick="go('login')"><span class="ic">👤</span><span>تسجيل الدخول<small>دخول المستخدمين — أسرة · عاثر</small></span></button>
+    <button onclick="go('authLogin')"><span class="ic">🛡️</span><span>دخول الجهة المختصة<small>بيئة إدارة منفصلة (FR-11)</small></span></button>
+  </div>
+  <p class="muted center mt">بالمتابعة أنت توافقين على سياسة الخصوصية — بياناتك لا تُعرض للعامة (NFR-04)</p>
+</section>
+
+<!-- ============ U-02 تسجيل الدخول ============ -->
+<section class="screen" id="scr-login" data-area="guest">
+  <div class="topbar"><button class="back" onclick="go('start')">→</button><h1>تسجيل الدخول</h1></div>
+  <div class="card">
+    <div class="field">
+      <label>الهاتف أو البريد الإلكتروني <span class="req">*</span></label>
+      <input id="loginId" type="text" placeholder="05xxxxxxxx أو name@example.com" dir="ltr" style="text-align:left">
+    </div>
+    <div class="field">
+      <label>كلمة المرور <span class="req">*</span></label>
+      <input id="loginPw" type="password" placeholder="••••••••" dir="ltr" style="text-align:left">
+      <div class="hint">🔒 تُخزَّن مشفرة (Hash) — لا تُرجَع في أي استجابة API (FR-01)</div>
+      <div class="err" id="loginErr">بيانات الدخول غير صحيحة — حاولي مرة أخرى</div>
+    </div>
+    <button class="btn btn-primary" onclick="doLogin()">دخول</button>
+    <p class="muted center mt">حساب معطّل؟ لن يسمح النظام بالدخول (FR-01) — رسالة موحّدة تمنع اكتشاف الحسابات</p>
+  </div>
+  <div class="card center">
+    <p class="muted">نموذج أولي: أي قيمة تُدخَل تُحاكى الدخول بنجاح لاستعراض الواجهات</p>
+  </div>
+</section>
+
+<!-- ============ A-01 دخول الجهة المختصة ============ -->
+<section class="screen" id="scr-authLogin" data-area="guest">
+  <div class="topbar"><button class="back" onclick="go('start')">→</button><h1>🛡️ بوابة الجهة المختصة</h1></div>
+  <div class="card" style="border-top:4px solid var(--primary)">
+    <p class="muted" style="margin-bottom:12px">بيئة إدارة منفصلة عن دخول المستخدمين (FR-11) — الدخول بحساب جهة مُعتمد</p>
+    <div class="field">
+      <label>المعرّف الإداري <span class="req">*</span></label>
+      <input type="text" placeholder="authority.id" dir="ltr" style="text-align:left">
+    </div>
+    <div class="field">
+      <label>كلمة المرور <span class="req">*</span></label>
+      <input type="password" placeholder="••••••••" dir="ltr" style="text-align:left">
+    </div>
+    <button class="btn btn-primary" onclick="go('dashboard')">دخول الإدارة</button>
+    <p class="muted center mt">الصلاحيات مفروضة في Backend — الرفض 401/403 من الخادم لا من الواجهة</p>
+  </div>
+</section>
+
+<!-- ============ U-04 الرئيسية ============ -->
+<section class="screen" id="scr-home" data-area="user">
+  <div class="topbar">
+    <h1>أهلاً بك 👋</h1>
+    <button class="back" onclick="go('notifications')" title="التنبيهات">🔔<span style="font-size:11px;color:var(--danger)">3</span></button>
+    <span class="lang-switch" style="position:static"><button class="on" onclick="toast('i18n في المرحلة 9')">AR</button><button onclick="toast('i18n في المرحلة 9')">EN</button></span>
+  </div>
+
+  <div class="card" style="background:linear-gradient(160deg,var(--primary),var(--primary-dark));border:0;color:#fff">
+    <b style="font-size:17px">كيف يمكننا مساعدتك؟</b>
+    <p style="font-size:13px;opacity:.9;margin:4px 0 12px">ابدئي بلاغك في خطوات قصيرة — لا يُنشأ سجل رسمي قبل تأكيدك</p>
+    <div class="choice">
+      <button onclick="setPath('missing')"><span class="ic">🔍</span><span>أبحث عن شخص مفقود<small>بلاغ فقدان — أسرة المفقود</small></span></button>
+      <button onclick="setPath('found')"><span class="ic">🤲</span><span>عثرت على شخص<small>بلاغ عثور — العاثر/المُبلِّغ</small></span></button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <b>بلاغاتي</b><button class="btn-ghost" style="border:0;color:var(--primary);background:none;cursor:pointer;font-size:13px;min-height:32px" onclick="go('lists')">عرض الكل</button>
+    </div>
+    <div class="rcard" style="box-shadow:none;margin-bottom:8px">
+      <div class="thumb sm">أح</div>
+      <div class="info"><h4>أحمد — بلاغ فقدان</h4><div class="meta"><span class="ref">ATH-2026-0041</span><span class="badge search">🔍 قيد البحث</span></div></div>
+      <button class="open" onclick="go('details')">التفاصيل</button>
+    </div>
+    <div class="rcard" style="box-shadow:none;margin-bottom:0">
+      <div class="thumb sm">سر</div>
+      <div class="info"><h4>سارة — بلاغ عثور</h4><div class="meta"><span class="ref">ATH-2026-0038</span><span class="badge found">✓ تم العثور عليه</span></div></div>
+      <button class="open" onclick="go('details')">التفاصيل</button>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-outline" onclick="go('search')">🔎 بحث وتصفية</button>
+    <button class="btn btn-outline" onclick="go('messages')">💬 محادثاتي</button>
+  </div>
+</section>
+
+<!-- ============ U-05 اختيار المسار ============ -->
+<section class="screen" id="scr-path" data-area="user">
+  <div class="topbar"><button class="back" onclick="go('home')">→</button><h1>كيف يمكننا مساعدتك؟</h1></div>
+  <div class="steps"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+  <p class="muted" style="margin-bottom:12px">خطوة 1/5 — نوع البلاغ يرافقك في كل الخطوات التالية (FR-02)</p>
+  <div class="choice">
+    <button onclick="setPath('missing')"><span class="ic">🔍</span><span>أبحث عن شخص مفقود<small>لديك معلومات عن شخص فُقد — بلاغ فقدان</small></span></button>
+    <button onclick="setPath('found')"><span class="ic">🤲</span><span>عثرت على شخص<small>عثرت على شخص مفقود أو تائه — بلاغ عثور (بياناتك لا تُعرض للعامة)</small></span></button>
+  </div>
+</section>
+
+<!-- ============ U-06/U-12 نموذج البلاغ ============ -->
+<section class="screen" id="scr-form" data-area="user">
+  <div class="topbar"><button class="back" onclick="go('path')">→</button><h1 id="formTitle">بيانات الشخص المفقود</h1></div>
+  <div class="steps"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+  <p class="muted" style="margin-bottom:12px">خطوة 2/5 — الحقول المعلَّمة بـ <span class="req">*</span> إلزامية ومنع الانتقال عند نقصها (FR-03)</p>
+
+  <div class="card">
+    <div class="field" id="f-name">
+      <label id="lbl-name">الاسم الكامل <span class="req">*</span></label>
+      <input type="text" id="in-name" placeholder="اسم الشخص">
+      <div class="err">حقل إلزامي — أدخلي الاسم الكامل</div>
+    </div>
+    <div class="field">
+      <label>الجنس <span class="req">*</span></label>
+      <div class="radio-row">
+        <label><input type="radio" name="gender" value="ذكر"> ذكر</label>
+        <label><input type="radio" name="gender" value="أنثى"> أنثى</label>
+        <label><input type="radio" name="gender" value="غير محدد"> غير محدد</label>
+      </div>
+    </div>
+    <div class="field">
+      <label>العمر التقريبي</label>
+      <input type="number" id="in-age" min="0" max="120" placeholder="مثال: 30">
+    </div>
+    <div class="field" id="f-desc">
+      <label>الوصف <span class="req">*</span></label>
+      <textarea id="in-desc" placeholder="ملامح الوجه، البنية، أي تفاصيل مساعدة"></textarea>
+      <div class="err">حقل إلزامي — أدخلي وصفاً يساعد على التعرّف</div>
+    </div>
+    <div class="field">
+      <label>الملابس</label>
+      <input type="text" id="in-clothes" placeholder="ماذا كان يرتدي؟">
+    </div>
+    <div class="field">
+      <label>العلامات المميزة</label>
+      <input type="text" id="in-marks" placeholder="ندبة · نظارة · ساعة…">
+    </div>
+    <div class="field" id="f-photo">
+      <label>صورة الشخصية <span class="req">*</span></label>
+      <button class="btn btn-outline" onclick="fakeUpload()">📷 رفع صورة (صورة واحدة على الأقل — MVP-06)</button>
+      <div class="hint" id="photoState">لم تُرفع صورة بعد</div>
+      <div class="err">الصورة إلزامية — ارفعي صورة واحدة على الأقل</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <b style="display:block;margin-bottom:10px">بيانات التواصل مع المُبلِّغ <span class="req" style="color:var(--danger)">*</span></b>
+    <div class="field" id="f-phone">
+      <label>رقم الهاتف <span class="req">*</span></label>
+      <input type="tel" id="in-phone" placeholder="05xxxxxxxx" dir="ltr" style="text-align:left">
+      <div class="err">حقل إلزامي — أدخلي رقم هاتف صحيح للتواصل</div>
+      <div class="hint">🔒 لا يُعرض للعامة — لصاحب البلاغ والجهة المختصة فقط (NFR-04)</div>
+    </div>
+    <div class="field">
+      <label>البريد الإلكتروني (اختياري)</label>
+      <input type="email" id="in-email" placeholder="name@example.com" dir="ltr" style="text-align:left">
+    </div>
+  </div>
+
+  <button class="btn btn-primary" onclick="submitForm()">التالي: تحديد الموقع ←</button>
+</section>
+
+<!-- ============ U-07 تحديد الموقع ============ -->
+<section class="screen" id="scr-location" data-area="user">
+  <div class="topbar"><button class="back" onclick="go('form')">→</button><h1>تحديد الموقع</h1></div>
+  <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+  <p class="muted" style="margin-bottom:12px">خطوة 3/5 — اختاري على الخريطة أو أدخلي العنوان يدوياً (FR-05)</p>
+
+  <div class="seg">
+    <button class="on" id="segMap" onclick="setLocMode('map')">📍 على الخريطة</button>
+    <button id="segAddr" onclick="setLocMode('addr')">✍️ عنوان يدوي</button>
+  </div>
+
+  <div id="locMap">
+    <div class="map-ph">
+      <div class="pin">📍</div>
+      <div class="cap">مساحة الخريطة — Leaflet + OpenStreetMap تُفعَّل في التطبيق الفعلي (DEP-01)</div>
+    </div>
+    <div class="card">
+      <b>الموقع المحدد</b>
+      <p class="muted" style="margin-top:4px">الرياض — حي النخيل · إحداثيات تقريبية للعرض التوضيحي</p>
+      <button class="btn btn-outline mt" onclick="toast('في التطبيق: اختيار نقطة على الخريطة')">تغيير النقطة</button>
+    </div>
+  </div>
+
+  <div id="locAddr" style="display:none">
+    <div class="card">
+      <div class="field">
+        <label>العنوان التفصيلي <span class="req">*</span></label>
+        <textarea id="in-addr" placeholder="المدينة · الحي · الشارع · أقرب معلم"></textarea>
+      </div>
+      <p class="muted">العنوان اليدوي بديل كامل للخريطة (DEP-01: إن غابت الخدمة لا يختلّ البلاغ)</p>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" onclick="go('review')">التالي: مراجعة البلاغ ←</button>
+</section>
+
+<!-- ============ U-08 مراجعة البلاغ ============ -->
+<section class="screen" id="scr-review" data-area="user">
+  <div class="topbar"><button class="back" onclick="go('location')">→</button><h1>مراجعة البلاغ</h1></div>
+  <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+  <p class="muted" style="margin-bottom:12px">خطوة 4/5 — راجعي البيانات قبل الإرسال — <b>لا يُنشأ سجل رسمي إلا بعد تأكيدك</b> (FR-06)</p>
+
+  <div class="card">
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">
+      <div class="thumb" id="rvThumb">—</div>
+      <div>
+        <h3 id="rvName">—</h3>
+        <span class="chip" id="rvType">بلاغ فقدان</span>
+      </div>
+    </div>
+    <div class="rcard" style="box-shadow:none;margin-bottom:8px"><div class="info"><div class="meta"><b>العمر:</b> <span id="rvAge">—</span></div></div></div>
+    <div class="rcard" style="box-shadow:none;margin-bottom:8px"><div class="info"><div class="meta"><b>الوصف:</b> <span id="rvDesc">—</span></div></div></div>
+    <div class="rcard" style="box-shadow:none;margin-bottom:8px"><div class="info"><div class="meta"><b>الملابس:</b> <span id="rvClothes">—</span></div></div></div>
+    <div class="rcard" style="box-shadow:none;margin-bottom:8px"><div class="info"><div class="meta"><b>الموقع:</b> <span id="rvLoc">—</span></div></div></div>
+    <div class="rcard" style="box-shadow:none;margin-bottom:0"><div class="info"><div class="meta"><b>التواصل:</b> <span id="rvPhone">—</span> 🔒 خاص</div></div></div>
+  </div>
+
+  <div class="privacy-note">🛡️ <span>قبل الإرسال: بياناتك مسودة قابلة للتعديل منك وحدك — بعدها يظهر البلاغ بالحد الأدنى من البيانات في القوائم العامة (FR-08، NFR-04)</span></div>
+
+  <div class="btn-row">
+    <button class="btn btn-outline" onclick="go('form')">✏️ تعديل</button>
+    <button class="btn btn-primary" onclick="doConfirm()">✓ تأكيد الإرسال</button>
+  </div>
+</section>
+
+<!-- ============ U-09 نجاح الإرسال ============ -->
+<section class="screen" id="scr-success" data-area="user">
+  <div class="center" style="padding-top:20px">
+    <div class="success-ic">✓</div>
+    <h1>تم إرسال البلاغ بنجاح</h1>
+    <p class="muted mt">احتفظي بالرقم المرجعي — رابطه يربط تفاصيل بلاغك وخريطته وسجله ومحادثته (U-10)</p>
+    <div class="mt" style="margin-top:16px"><span class="ref" style="font-size:22px;padding:10px 18px" id="newRef">ATH-2026-0042</span></div>
+    <div class="card mt" style="text-align:right;margin-top:20px">
+      <span class="badge search">🔍 قيد البحث</span>
+      <p class="muted" style="margin-top:8px">الحالة الأولى للبلاغ — تُحدَّث من الجهة المختصة وحدها وتصلك في تنبيه (FR-12، FR-15)</p>
+    </div>
+    <div class="choice" style="margin-top:4px">
+      <button onclick="go('details')"><span class="ic">📄</span><span>متابعة بلاغي<small>التفاصيل + سجل الحالة الزمني</small></span></button>
+      <button onclick="go('home')"><span class="ic">🏠</span><span>الصفحة الرئيسية</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ U-10 تفاصيل البلاغ ============ -->
+<section class="screen" id="scr-details" data-area="user">
+  <div class="topbar"><button class="back" onclick="go('home')">→</button><h1>تفاصيل البلاغ</h1>
+    <button class="back" onclick="go('messages')" title="محادثة البلاغ">💬</button>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <span class="ref" id="dtRef">ATH-2026-0041</span>
+      <span class="badge search" id="dtBadge">🔍 قيد البحث</span>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center;margin-top:12px">
+      <div class="thumb" style="width:72px;height:72px;font-size:24px">أح</div>
+      <div>
+        <h3>أحمد محمد</h3>
+        <p class="muted">ذكر · 30 سنة · بلاغ فقدان</p>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="go('messages')">💬 تواصل مع الجهة</button>
+      <button class="btn btn-outline" onclick="go('notifications')">🔔 التنبيهات</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <b>آخر موقع معروف</b>
+    <div class="map-ph" style="height:140px;margin-top:8px">
+      <div class="pin">📍</div>
+      <div class="cap">خريطة مصغّرة — Leaflet في التطبيق الفعلي (U-17)</div>
+    </div>
+    <p class="muted">الرياض — حي النخيل (آخر ظهور: قبل يومين)</p>
+  </div>
+
+  <div class="card">
+    <b>سجل الحالة ⏱️</b>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-t">تم إنشاء البلاغ → قيد البحث</div>
+        <div class="tl-m">14 ديسمبر 2026 · 09:30 · بواسطة صاحب البلاغ</div>
+        <div class="tl-n">البلاغ قُبل برقم مرجعي ودخل متابعة الجهة المختصة</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-t">مراجعة الجهة المختصة</div>
+        <div class="tl-m">14 ديسمبر 2026 · 11:05 · بواسطة الجهة المختصة</div>
+        <div class="tl-n">استكمال معلومات — لا تغيير في الحالة بعد</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-t">اقتراح مطابقة محتملة 🔎</div>
+        <div class="tl-m">14 ديسمبر 2026 · 12:40 · بواسطة النظام</div>
+        <div class="tl-n">اقتراح فقط — القرار للجهة المختصة، والبلاغ يبقى «قيد البحث» (FR-13)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="privacy-note">🛡️ <span>بيانات التواصل والموقع الدقيق مقيّدة بصاحب البلاغ والجهة المختصة — القوائم العامة تعرض الحد الأدنى فقط</span></div>
+</section>
+
+<!-- ============ U-14/U-15 القوائم ============ -->
+<section class="screen" id="scr-lists" data-area="user">
+  <div class="topbar"><h1>البلاغات</h1><button class="back" onclick="go('search')" title="بحث">🔎</button></div>
+
+  <div class="seg">
+    <button class="on" onclick="setList('missing',this)">🔍 مفقودون</button>
+    <button onclick="setList('found',this)">✓ تم العثور عليهم</button>
+  </div>
+
+  <div class="privacy-note">🛡️ <span>عرض مقصور: صورة + اسم + رقم + حالة فقط — التفاصيل الكاملة لصاحب الصلاحية (FR-08، NFR-04)</span></div>
+
+  <div class="rcard">
+    <div class="thumb">أح</div>
+    <div class="info"><h4>أحمد محمد</h4><div class="meta"><span class="ref">ATH-2026-0041</span><span class="badge search">🔍 قيد البحث</span></div></div>
+    <button class="open" onclick="go('details')">التفاصيل</button>
+  </div>
+  <div class="rcard">
+    <div class="thumb">خا</div>
+    <div class="info"><h4>خالد ع.</h4><div class="meta"><span class="ref">ATH-2026-0036</span><span class="badge search">🔍 قيد البحث</span></div></div>
+    <button class="open" onclick="go('details')">التفاصيل</button>
+  </div>
+  <div class="rcard">
+    <div class="thumb">مط</div>
+    <div class="info"><h4>مجهول — بلغت عنه سارة</h4><div class="meta"><span class="ref">ATH-2026-0033</span><span class="badge search">🔍 قيد البحث</span></div></div>
+    <button class="open" onclick="go('details')">التفاصيل</button>
+  </div>
+  <div class="rcard">
+    <div class="thumb">نع</div>
+    <div class="info"><h4>نعيمة حسن</h4><div class="meta"><span class="ref">ATH-2026-0029</span><span class="badge closed">📁 مغلق</span></div></div>
+    <button class="open" onclick="go('details')">التفاصيل</button>
+  </div>
+</section>
+
+<!-- ============ U-16 البحث والتصفية ============ -->
+<section class="screen" id="scr-search" data-area="user">
+  <div class="topbar"><button class="back" onclick="go('lists')">→</button><h1>بحث وتصفية</h1></div>
+
+  <div class="card">
+    <div class="field" style="margin-bottom:8px">
+      <input type="search" placeholder="🔎 اسم · عمر · وصف… (FR-09)" oninput="doSearch(this.value)">
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <span class="chip">الرقم المرجعي</span>
+      <span class="chip">المنطقة</span>
+      <span class="chip">النوع</span>
+      <span class="chip">الحالة</span>
+      <span class="chip">التاريخ</span>
+    </div>
+    <p class="muted" style="margin-top:6px">النتائج لا تتجاوز صلاحية الباحث أبداً — البحث بحساب بلا صلاحية يُقيَّد في Backend (FR-09، FR-17)</p>
+  </div>
+
+  <div id="searchResults">
+    <p class="muted center" style="padding:16px">اكتبي للبحث في البلاغات…</p>
+  </div>
+</section>
+
+<!-- ============ U-19/U-20 المحادثات ============ -->
+<section class="screen" id="scr-messages" data-area="user">
+  <div class="topbar"><button class="back" onclick="go('home')">→</button><h1>💬 المحادثات</h1></div>
+
+  <div class="card" style="border-right:4px solid var(--primary)">
+    <div style="display:flex;gap:10px;align-items:center">
+      <div class="thumb sm">🛡️</div>
+      <div style="flex:1">
+        <b style="font-size:14px">الجهة المختصة — بلاغ ATH-2026-0041</b>
+        <p class="muted" style="font-size:12.5px">نعم، صورة العلامات المميزة وصلتنا…</p>
+      </div>
+      <span class="badge search" style="font-size:11px">2 جديدة</span>
+    </div>
+  </div>
+  <div class="card">
+    <div style="display:flex;gap:10px;align-items:center">
+      <div class="thumb sm">🛡️</div>
+      <div style="flex:1">
+        <b style="font-size:14px">الجهة المختصة — بلاغ ATH-2026-0038</b>
+        <p class="muted" style="font-size:12.5px">تم إغلاق البلاغ — شكراً لتعاونك</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="background:var(--bg)">
+    <b style="font-size:14px">معاينة محادثة البلاغ 0041</b>
+    <div class="chat mt">
+      <div class="bub them">السلام عليكم، نحتاج صورة أوضح للعلامات المميزة.<div class="t">11:02</div></div>
+      <div class="bub me">وعليكم السلام — أرفقت الصورة الآن.<div class="t">11:04 ✓✓</div></div>
+      <div class="bub them">وصلتنا، سنتابع مع فريق البحث ونبقيكم بالمستجدات.<div class="t">11:06</div></div>
+    </div>
+    <div class="chat-input">
+      <input placeholder="اكتبي رسالتك…" onkeydown="if(event.key==='Enter'){toast('نموذج أولي — الإرسال الفعلي في V1.0 (FR-14)')}">
+      <button onclick="toast('نموذج أولي — الإرسال الفعلي في V1.0 (FR-14)')">➤</button>
+    </div>
+  </div>
+  <p class="muted center">الرسائل مرتبطة برقم البلاغ — ولا رسالة تغيّر حالة البلاغ بذاتها (FR-14)</p>
+</section>
+
+<!-- ============ U-21 التنبيهات ============ -->
+<section class="screen" id="scr-notifications" data-area="user">
+  <div class="topbar"><button class="back" onclick="go('home')">→</button><h1>🔔 التنبيهات</h1></div>
+
+  <div class="ntf unread" onclick="go('details')">
+    <div class="ic">🔍</div>
+    <div class="tx"><b>بلاغك ATH-2026-0041 — قيد البحث</b><p>تم تسجيل بلاغك بنجاح وهو الآن ضمن متابعة الجهة المختصة</p><span class="ago">قبل 5 دقائق</span></div>
+  </div>
+  <div class="ntf unread" onclick="go('details')">
+    <div class="ic">💬</div>
+    <div class="tx"><b>رسالة جديدة من الجهة المختصة</b><p>في بلاغ ATH-2026-0041 — بخصوص صور العلامات المميزة</p><span class="ago">قبل 12 دقيقة</span></div>
+  </div>
+  <div class="ntf unread" onclick="go('details')">
+    <div class="ic">🔎</div>
+    <div class="tx"><b>اقتراح مطابقة محتملة</b><p>اقتراح مراجعة مرتبط ببلاغك — القرار للجهة المختصة (FR-13)</p><span class="ago">قبل 25 دقيقة</span></div>
+  </div>
+  <div class="ntf" onclick="go('details')">
+    <div class="ic">✓</div>
+    <div class="tx"><b>تحديث حالة: ATH-2026-0038 ← تم العثور عليه</b><p>تم تحديث الحالة بملاحظة الجهة المختصة — انظري السجل الزمني</p><span class="ago">أمس</span></div>
+  </div>
+  <div class="ntf" onclick="go('details')">
+    <div class="ic">📁</div>
+    <div class="tx"><b>إغلاق البلاغ ATH-2026-0038</b><p>أُغلق بسبب موثّق — السجل والمحادثة يبقيان محفوظين</p><span class="ago">أمس</span></div>
+  </div>
+  <p class="muted center">كل تنبيه يقود إلى بلاغه أو محادثته الصحيحة (FR-15)</p>
+</section>
+
+<!-- ============ A-02 لوحة التحكم ============ -->
+<section class="screen" id="scr-dashboard" data-area="admin">
+  <div class="admin-nav">
+    <button class="on" onclick="go('dashboard')">لوحة التحكم</button>
+    <button onclick="go('adminReports')">البلاغات</button>
+    <button onclick="go('matching')">المطابقات</button>
+    <button onclick="go('notifications')">🔔</button>
+    <button onclick="go('start')">خروج</button>
+  </div>
+
+  <div class="topbar"><h1>لوحة التحكم <span class="demo-tag">أرقام توضيحية</span></h1></div>
+  <p class="muted" style="margin-top:-8px;margin-bottom:10px">في التطبيق الفعلي: كل رقم يأتي من قاعدة البيانات لحظياً — لا أرقام ثابتة (FR-19)</p>
+
+  <div class="stat-grid">
+    <div class="stat"><div class="n">24</div><div class="l">إجمالي المستخدمين</div></div>
+    <div class="stat"><div class="n">42</div><div class="l">إجمالي البلاغات</div></div>
+    <div class="stat"><div class="n">17</div><div class="l">قيد البحث</div></div>
+    <div class="stat"><div class="n">19</div><div class="l">تم العثور</div></div>
+    <div class="stat"><div class="n">6</div><div class="l">مغلق</div></div>
+    <div class="stat"><div class="n">3</div><div class="l">مطابقات بانتظار</div></div>
+  </div>
+
+  <div class="card">
+    <b style="font-size:14px">توزيع البلاغات حسب النوع</b>
+    <div class="bar-row mt"><span class="lbl">فقدان</span><div class="bar"><i style="width:60%"></i></div><span>25</span></div>
+    <div class="bar-row"><span class="lbl">عثور</span><div class="bar o"><i style="width:40%"></i></div><span>17</span></div>
+  </div>
+
+  <div class="card">
+    <b style="font-size:14px">الأنشطة الحديثة</b>
+    <div class="timeline mt">
+      <div class="tl-item"><div class="tl-t">بلاغ جديد ATH-2026-0042</div><div class="tl-m">قبل 5 دقائق · مفقود</div></div>
+      <div class="tl-item"><div class="tl-t">اقتراح مطابقة جديد (0041 ↔ 0033)</div><div class="tl-m">قبل 25 دقيقة · بانتظار المراجعة</div></div>
+      <div class="tl-item"><div class="tl-t">تحديث حالة ATH-2026-0038 → مغلق</div><div class="tl-m">أمس · بسبب موثّق</div></div>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" onclick="go('adminReports')">إدارة البلاغات ←</button>
+</section>
+
+<!-- ============ A-03 إدارة البلاغات ============ -->
+<section class="screen" id="scr-adminReports" data-area="admin">
+  <div class="admin-nav">
+    <button onclick="go('dashboard')">لوحة التحكم</button>
+    <button class="on" onclick="go('adminReports')">البلاغات</button>
+    <button onclick="go('matching')">المطابقات</button>
+    <button onclick="go('notifications')">🔔</button>
+    <button onclick="go('start')">خروج</button>
+  </div>
+
+  <div class="topbar"><h1>إدارة البلاغات</h1></div>
+
+  <div class="card">
+    <div class="field" style="margin-bottom:8px"><input type="search" placeholder="🔎 بحث برقم · اسم · منطقة…"></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <span class="chip">الحالة: الكل</span>
+      <span class="chip">النوع: الكل</span>
+      <span class="chip">التاريخ ↓</span>
+    </div>
+  </div>
+
+  <div class="rcard">
+    <div class="thumb sm">أح</div>
+    <div class="info"><h4>أحمد محمد — مفقود</h4><div class="meta"><span class="ref">ATH-2026-0041</span><span class="badge search">🔍 قيد البحث</span><span>قبل 3 س</span></div></div>
+    <button class="open" onclick="go('adminDetail')">فتح</button>
+  </div>
+  <div class="rcard">
+    <div class="thumb sm">مط</div>
+    <div class="info"><h4>مجهول — بلاغ عثور</h4><div class="meta"><span class="ref">ATH-2026-0033</span><span class="badge search">🔍 قيد البحث</span><span>يوم</span></div></div>
+    <button class="open" onclick="go('adminDetail')">فتح</button>
+  </div>
+  <div class="rcard">
+    <div class="thumb sm">سر</div>
+    <div class="info"><h4>سارة — عثور</h4><div class="meta"><span class="ref">ATH-2026-0038</span><span class="badge closed">📁 مغلق</span><span>أمس</span></div></div>
+    <button class="open" onclick="go('adminDetail')">فتح</button>
+  </div>
+  <div class="rcard">
+    <div class="thumb sm">نع</div>
+    <div class="info"><h4>نعيمة حسن — مفقودة</h4><div class="meta"><span class="ref">ATH-2026-0029</span><span class="badge found">✓ تم العثور عليها</span><span>3 أيام</span></div></div>
+    <button class="open" onclick="go('adminDetail')">فتح</button>
+  </div>
+
+  <p class="muted center">يفتح أي بلاغ بملفه الكامل: الشخص · المُبلِّغ · الموقع · الحالة · السجل · المطابقات (A-06)</p>
+</section>
+
+<!-- ============ A-06/A-07 تفاصيل بلاغ المسؤول + تحديث الحالة ============ -->
+<section class="screen" id="scr-adminDetail" data-area="admin">
+  <div class="admin-nav">
+    <button onclick="go('dashboard')">لوحة التحكم</button>
+    <button onclick="go('adminReports')">البلاغات</button>
+    <button onclick="go('matching')">المطابقات</button>
+    <button onclick="go('notifications')">🔔</button>
+    <button onclick="go('start')">خروج</button>
+  </div>
+
+  <div class="topbar"><button class="back" onclick="go('adminReports')">→</button><h1>ملف البلاغ</h1>
+    <button class="back" onclick="toast('الطباعة A-13 — تُفعَّل في V1.0 (FR-16)')" title="طباعة">🖨️</button>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+      <span class="ref">ATH-2026-0041</span>
+      <span class="badge search" id="adBadge">🔍 قيد البحث</span>
+    </div>
+    <div style="display:flex;gap:12px;align-items:center;margin-top:12px">
+      <div class="thumb" style="width:64px;height:64px">أح</div>
+      <div><h3>أحمد محمد · 30 سنة</h3><p class="muted">ذكر · وصف: نحيل · ملابس: جاكيت أزرق</p></div>
+    </div>
+    <div class="rcard" style="box-shadow:none;margin-top:10px;margin-bottom:0;background:var(--bg)">
+      <div class="info"><div class="meta"><b>المُبلِّغ:</b> أسرة محمد · <span dir="ltr">05xxxxxxxx</span> 🔓 (صلاحية الجهة)</div></div>
+    </div>
+  </div>
+
+  <div class="card" style="border-right:4px solid #C2830B">
+    <b style="font-size:14px">🔎 اقتراح مطابقة محتملة</b>
+    <p class="muted" style="font-size:13px;margin:4px 0 8px">بلاغ عثور ATH-2026-0033 — تشابه في العمر والمنطقة والوصف</p>
+    <button class="btn btn-outline" onclick="go('matching')">مراجعة المطابقة</button>
+  </div>
+
+  <div class="card" style="border-top:4px solid var(--primary)">
+    <b>تحديث حالة البلاغ (A-07)</b>
+    <p class="muted" style="font-size:12.5px;margin:4px 0 10px">الحالات الثلاث فقط (C-02) — الإغلاق يتطلب سبباً موثّقاً — يُسجَّل كل تغيير في سجل دائم</p>
+    <div class="field">
+      <label>الحالة الجديدة <span class="req">*</span></label>
+      <select id="newStatus">
+        <option value="search">🔍 قيد البحث</option>
+        <option value="found">✓ تم العثور عليه</option>
+        <option value="closed">📁 مغلق</option>
+      </select>
+    </div>
+    <div class="field" id="f-note">
+      <label>ملاحظة الجهة <span class="req" id="noteReq" style="display:none">*</span></label>
+      <textarea id="in-note" placeholder="ملاحظة التحديث — إلزامية عند الإغلاق بسبب موثّق (FR-12)"></textarea>
+      <div class="err">سبب الإغلاق مطلوب — وثّقي السبب قبل الإغلاق</div>
+    </div>
+    <button class="btn btn-primary" onclick="applyStatus()">حفظ التحديث</button>
+    <p class="muted center mt" style="font-size:12px">يُنفَّذ في Backend بمعاملة واحدة: الحالة + السجل + تنبيه لصاحب البلاغ</p>
+  </div>
+
+  <div class="card">
+    <b style="font-size:14px">سجل الحالة ⏱️</b>
+    <div class="timeline mt" id="adTimeline">
+      <div class="tl-item"><div class="tl-t">إنشاء → قيد البحث</div><div class="tl-m">14/12 09:30 · صاحب البلاغ</div></div>
+      <div class="tl-item"><div class="tl-t">مراجعة — دون تغيير</div><div class="tl-m">14/12 11:05 · الجهة المختصة</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ A-08 المطابقة الذكية ============ -->
+<section class="screen" id="scr-matching" data-area="admin">
+  <div class="admin-nav">
+    <button onclick="go('dashboard')">لوحة التحكم</button>
+    <button onclick="go('adminReports')">البلاغات</button>
+    <button class="on" onclick="go('matching')">المطابقات</button>
+    <button onclick="go('notifications')">🔔</button>
+    <button onclick="go('start')">خروج</button>
+  </div>
+
+  <div class="topbar"><h1>🔎 المطابقات المحتملة</h1></div>
+
+  <div class="card" id="matchCard">
+    <div class="score">78%</div>
+    <p class="muted center" style="margin-bottom:10px">درجة تشابه تقديرية — <b>اقتراح للمراجعة فقط</b></p>
+
+    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:10px">
+      <span class="chip">✓ العمر متطابق</span>
+      <span class="chip">✓ نفس المنطقة</span>
+      <span class="chip">✓ وصف متشابه</span>
+      <span class="chip">✗ لا صورة مطابقة</span>
+    </div>
+
+    <div class="match-cmp">
+      <div class="mc">
+        <h5>🔍 بلاغ فَقْدان</h5>
+        <div class="row"><span>الرقم</span><b class="ref" style="font-size:11px;padding:1px 5px">0041</b></div>
+        <div class="row"><span>الاسم</span><b>أحمد محمد</b></div>
+        <div class="row"><span>العمر</span><b>30</b></div>
+        <div class="row"><span>المنطقة</span><b>النخيل</b></div>
+        <div class="row"><span>الحالة</span><span class="badge search" style="font-size:10px;padding:2px 7px">🔍 بحث</span></div>
+      </div>
+      <div class="mc">
+        <h5>🤲 بلاغ عُثور</h5>
+        <div class="row"><span>الرقم</span><b class="ref" style="font-size:11px;padding:1px 5px">0033</b></div>
+        <div class="row"><span>الاسم</span><b>مجهول</b></div>
+        <div class="row"><span>العمر</span><b>~30</b></div>
+        <div class="row"><span>المنطقة</span><b>النخيل</b></div>
+        <div class="row"><span>الحالة</span><span class="badge search" style="font-size:10px;padding:2px 7px">🔍 بحث</span></div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-outline" onclick="resolveMatch('dismiss')">✗ استبعاد</button>
+      <button class="btn btn-primary" onclick="resolveMatch('follow')">✓ متابعة تحقق</button>
+    </div>
+    <p class="muted center mt" style="font-size:12px">القرار بشري موثّق — لا يغيّر أي اقتراح حالة بلاغ تلقائياً (FR-13)</p>
+  </div>
+
+  <div class="card" style="opacity:.65">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div><b style="font-size:14px">اقتراح آخر — 0029 ↔ 0031</b><p class="muted" style="font-size:12px">تمت المراجعة: متابعة تحقق · قبل يوم</p></div>
+      <span class="badge found">✓ مُراجع</span>
+    </div>
+  </div>
+
+  <div class="privacy-note">🛡️ <span>حتى بعد اعتماد المتابعة: البلاغان يبقيان «قيد البحث» — تغيير الحالة خطوة منفصلة من ملف البلاغ (A-07)</span></div>
+</section>
+
+</div><!-- /app -->
+
+<!-- ============ شريط تنقّل المستخدم ============ -->
+<nav class="user-nav" id="userNav">
+  <button data-nav="home" onclick="go('home')"><span class="ic">🏠</span>الرئيسية</button>
+  <button data-nav="lists" onclick="go('lists')"><span class="ic">📋</span>البلاغات</button>
+  <button class="create" data-nav="path" onclick="go('path')"><span class="ic">＋</span>إنشاء</button>
+  <button data-nav="notifications" onclick="go('notifications')"><span class="ic">🔔</span>التنبيهات</button>
+  <button data-nav="login" onclick="go('login')"><span class="ic">👤</span>حسابي</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== حالة النموذج (توضيحية فقط) ===== */
+let reportType = 'missing';
+let photoOk = false;
+let refCounter = 42;
+
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active', s.id==='scr-'+id));
+  const scr = document.getElementById('scr-'+id);
+  if(!scr) return;
+  const area = scr.dataset.area;
+  const nav = document.getElementById('userNav');
+  nav.classList.toggle('show', area==='user');
+  document.querySelectorAll('.user-nav button').forEach(b=>b.classList.toggle('on', b.dataset.nav===id));
+  window.scrollTo(0,0);
+  closeIndex();
+}
+
+function toggleIndex(){document.getElementById('indexPanel').classList.toggle('open')}
+function closeIndex(){document.getElementById('indexPanel').classList.remove('open')}
+
+let toastTimer;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+/* ===== الدخول ===== */
+function doLogin(){
+  const id=document.getElementById('loginId').value.trim();
+  const pw=document.getElementById('loginPw').value.trim();
+  const err=document.getElementById('loginErr');
+  if(!id||!pw){
+    err.textContent='أدخلي رقم الهاتف/البريد وكلمة المرور';
+    err.parentElement.classList.add('invalid'); return;
+  }
+  err.parentElement.classList.remove('invalid');
+  /* نموذج توضيحي: أي بيانات تنجح — في التطبيق: Backend يتحقق (401/403) */
+  go('home');
+}
+
+/* ===== مسار البلاغ ===== */
+function setPath(type){
+  reportType=type;
+  const missing = type==='missing';
+  document.getElementById('formTitle').textContent = missing ? 'بيانات الشخص المفقود' : 'بيانات بلاغ العثور';
+  document.getElementById('lbl-name').innerHTML = (missing?'الاسم الكامل':'الاسم (إن عُرف)')+' <span class="req">*</span>';
+  document.getElementById('in-name').placeholder = missing ? 'اسم الشخص المفقود' : 'اتركي فارغاً إن لم تُعرف الاسم';
+  document.getElementById('f-name').classList.toggle('optional-ok', !missing);
+  go('form');
+}
+
+function fakeUpload(){
+  photoOk=true;
+  document.getElementById('photoState').textContent='✓ تم اختيار صورة توضيحية (demo-photo.jpg)';
+  document.getElementById('photoState').style.color='var(--green-tx)';
+  document.getElementById('f-photo').classList.remove('invalid');
+}
+
+function submitForm(){
+  let ok=true;
+  const name=document.getElementById('in-name');
+  const fname=document.getElementById('f-name');
+  /* الاسم إلزامي للفقدان — لبلاغ العثور يمكن أن يكون مجهولاً (FR-04) */
+  if(reportType==='missing' && !name.value.trim()){fname.classList.add('invalid');ok=false}
+  else fname.classList.remove('invalid');
+
+  const desc=document.getElementById('in-desc');
+  if(!desc.value.trim()){document.getElementById('f-desc').classList.add('invalid');ok=false}
+  else document.getElementById('f-desc').classList.remove('invalid');
+
+  if(!photoOk){document.getElementById('f-photo').classList.add('invalid');ok=false}
+
+  const phone=document.getElementById('in-phone');
+  if(!phone.value.trim()){document.getElementById('f-phone').classList.add('invalid');ok=false}
+  else document.getElementById('f-phone').classList.remove('invalid');
+
+  if(!ok){toast('حقول إلزامية ناقصة — انظري الرسائل الحمراء (FR-03)');return}
+  goReview();
+}
+
+function setLocMode(m){
+  document.getElementById('locMap').style.display = m==='map'?'':'none';
+  document.getElementById('locAddr').style.display = m==='addr'?'':'none';
+  document.getElementById('segMap').classList.toggle('on', m==='map');
+  document.getElementById('segAddr').classList.toggle('on', m==='addr');
+}
+
+/* ===== المراجعة والتأكيد ===== */
+function goReview(){
+  const name=document.getElementById('in-name').value.trim();
+  const age=document.getElementById('in-age').value.trim();
+  const desc=document.getElementById('in-desc').value.trim();
+  const clothes=document.getElementById('in-clothes').value.trim();
+  const phone=document.getElementById('in-phone').value.trim();
+  document.getElementById('rvName').textContent = name || 'اسم غير معروف';
+  document.getElementById('rvThumb').textContent = (name||'—').slice(0,2);
+  document.getElementById('rvType').textContent = reportType==='missing' ? 'بلاغ فقدان 🔍' : 'بلاغ عثور 🤲';
+  document.getElementById('rvAge').textContent = age ? age+' سنة' : 'غير محدد';
+  document.getElementById('rvDesc').textContent = desc || '—';
+  document.getElementById('rvClothes').textContent = clothes || '—';
+  document.getElementById('rvPhone').textContent = phone || '—';
+  const addrMode = document.getElementById('locAddr').style.display!=='none';
+  const addr = document.getElementById('in-addr').value.trim();
+  document.getElementById('rvLoc').textContent = addrMode && addr ? addr : 'الرياض — حي النخيل (نقطة على الخريطة)';
+  go('review');
+}
+
+
+function doConfirm(){
+  refCounter++;
+  document.getElementById('newRef').textContent='ATH-2026-'+String(refCounter).padStart(4,'0');
+  toast('لا سجل رسمي قبل هذا التأكيد — تم الإنشاء الآن (FR-06)');
+  go('success');
+}
+
+/* ===== القوائم والبحث ===== */
+function setList(kind, btn){
+  btn.parentElement.querySelectorAll('button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  toast(kind==='missing'?'عرض: قائمة المفقودين (U-14)':'عرض: من تم العثور عليهم (U-15) — بعرض مقيد بالخصوصية');
+}
+
+function doSearch(q){
+  const box=document.getElementById('searchResults');
+  if(!q.trim()){box.innerHTML='<p class="muted center" style="padding:16px">اكتبي للبحث في البلاغات…</p>';return}
+  box.innerHTML=`
+    <div class="rcard"><div class="thumb">أح</div>
+      <div class="info"><h4>أحمد محمد</h4><div class="meta"><span class="ref">ATH-2026-0041</span><span class="badge search">🔍 قيد البحث</span></div></div>
+      <button class="open" onclick="go('details')">التفاصيل</button></div>
+    <p class="muted center">نتيجة توضيحية — البحث الفعلي يستعلم Backend مع مرشحات FR-09</p>`;
+}
+
+/* ===== تحديث الحالة (A-07) ===== */
+function applyStatus(){
+  const st=document.getElementById('newStatus').value;
+  const note=document.getElementById('in-note');
+  const fn=document.getElementById('f-note');
+  if(st==='closed' && !note.value.trim()){
+    fn.classList.add('invalid');
+    toast('الإغلاق يوجب سبباً موثّقاً (FR-12)');
+    return;
+  }
+  fn.classList.remove('invalid');
+  const map={search:['badge search','🔍 قيد البحث'],found:['badge found','✓ تم العثور عليه'],closed:['badge closed','📁 مغلق']};
+  const badge=document.getElementById('adBadge');
+  badge.className=map[st][0]; badge.textContent=map[st][1];
+  const labels={search:'قيد البحث',found:'تم العثور عليه',closed:'مغلق'};
+  const tl=document.getElementById('adTimeline');
+  const item=document.createElement('div');
+  item.className='tl-item';
+  item.innerHTML='<div class="tl-t">الحالة ← '+labels[st]+'</div><div class="tl-m">الآن · الجهة المختصة · سجل دائم لا يُحذف</div>'+
+    (note.value.trim()?'<div class="tl-n">'+note.value.trim().replace(/</g,'&lt;')+'</div>':'');
+  tl.appendChild(item);
+  note.value='';
+  toast('تم التحديث — سجل + تنبيه لصاحب البلاغ (معاملة واحدة في Backend)');
+}
+
+/* ===== المطابقة (A-08) ===== */
+function resolveMatch(action){
+  const card=document.getElementById('matchCard');
+  if(action==='dismiss'){
+    card.innerHTML='<div class="center" style="padding:16px"><div class="success-ic" style="background:var(--gray-bg);color:var(--gray-tx)">✗</div><b>تم استبعاد الاقتراح</b><p class="muted mt">مُوثَّق بالقرار — البلاغان يبقيان مستقلين «قيد البحث» (FR-13)</p></div>';
+    toast('استبعاد موثّق — لا تغيير في حالة أي بلاغ');
+  }else{
+    card.innerHTML='<div class="center" style="padding:16px"><div class="success-ic">✓</div><b>تم اعتماد متابعة التحقق</b><p class="muted mt">التواصل عبر محادثة البلاغ (A-11) — والبلاغان ما زالا «قيد البحث» حتى تأكيد الجهة بتحديث حالة (A-07)</p><div class="btn-row"><button class="btn btn-primary" onclick="go(\'messages\')">فتح المحادثة</button><button class="btn btn-outline" onclick="go(\'adminDetail\')">ملف البلاغ</button></div></div>';
+    toast('متابعة موثّقة — لا قرار آلي للهوية أبداً');
+  }
+}
+
+/* نقطة البداية */
+go('start');
+</script>
+</body>
+</html>
