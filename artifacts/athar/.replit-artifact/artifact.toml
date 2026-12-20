@@ -1,0 +1,33 @@
+kind = "web"
+previewPath = "/"
+title = "ATHAR أثر"
+description = "Arabic-first missing-persons report management platform for Yemen, with separate role-based public, reporter, authority, and admin experiences."
+version = "1.0.0"
+id = "artifacts/athar"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25849
+
+[services.development]
+run = "pnpm --filter @workspace/athar run dev"
+
+[services.production]
+
+[services.production.build]
+args = ["pnpm", "--filter", "@workspace/athar-backend", "run", "build"]
+
+[services.production.build.env]
+NODE_ENV = "production"
+
+[services.production.run]
+args = ["pnpm", "--dir", "backend", "run", "start"]
+
+[services.production.run.env]
+NODE_ENV = "production"
+SEED_DEMO_DATA = "true"
+
+[services.production.health.startup]
+path = "/api/healthz"

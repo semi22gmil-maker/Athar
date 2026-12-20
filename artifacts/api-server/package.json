@@ -1,0 +1,12 @@
+{
+  "name": "@workspace/api-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --dir ../../backend run dev",
+    "build": "pnpm --dir ../../backend run build",
+    "start": "pnpm --dir ../../backend run start",
+    "typecheck": "pnpm --dir ../../backend run typecheck"
+  }
+}

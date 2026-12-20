@@ -1,0 +1,40 @@
+{
+  "name": "@workspace/athar-backend",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm exec prisma generate && pnpm exec prisma migrate deploy && pnpm --dir ../frontend run build && pnpm exec nest start --watch",
+    "build": "pnpm exec prisma generate && pnpm exec nest build && pnpm --dir ../frontend run build",
+    "start": "pnpm exec prisma migrate deploy && sh -c 'if [ \"$SEED_DEMO_DATA\" = \"true\" ]; then node dist/prisma/seed.js; fi' && node dist/src/main.js",
+    "typecheck": "pnpm exec prisma generate && tsc --noEmit",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "tsx prisma/seed.ts"
+  },
+  "dependencies": {
+    "@google-cloud/storage": "^7.19.0",
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/core": "^11.0.0",
+    "@nestjs/platform-express": "^11.0.0",
+    "@prisma/client": "6.19.0",
+    "bcryptjs": "^3.0.2",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.2",
+    "jsonwebtoken": "^9.0.2",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^11.0.0",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^25.3.3",
+    "prisma": "6.19.0",
+    "ts-node": "^10.9.2",
+    "tsconfig-paths": "^4.2.0",
+    "tsx": "^4.21.0",
+    "typescript": "~5.9.3"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  }
+}

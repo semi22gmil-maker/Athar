@@ -1,0 +1,219 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  REPORTER
+  AUTHORITY
+  ADMIN
+}
+
+enum ReportType {
+  MISSING
+  FOUND_PERSON
+}
+
+enum ReportStatus {
+  PENDING_REVIEW
+  SEARCHING
+  FOUND
+  REJECTED
+  CLOSED
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  UNKNOWN
+}
+
+enum MatchStatus {
+  PENDING_REVIEW
+  CONFIRMED
+  DISMISSED
+}
+
+model User {
+  id              String          @id @default(uuid())
+  fullName        String
+  phone           String          @unique
+  email           String?         @unique
+  passwordHash    String
+  role            Role            @default(REPORTER)
+  isActive        Boolean         @default(true)
+  isArchived      Boolean         @default(false)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  reports         Report[]        @relation("ReporterReports")
+  statusChanges   StatusHistory[] @relation("StatusChanger")
+  sightings       Sighting[]
+  reviewedMatches Match[]         @relation("MatchReviewer")
+  messages        Message[]
+  notifications   Notification[]
+  activities      ActivityLog[]
+}
+
+model Report {
+  id                  String          @id @default(uuid())
+  referenceCode       String          @unique
+  reportType          ReportType
+  status              ReportStatus    @default(PENDING_REVIEW)
+  personName          String
+  age                 Int?
+  gender              Gender          @default(UNKNOWN)
+  clothing            String          @default("")
+  distinguishingMarks String          @default("")
+  healthCondition     String          @default("")
+  incidentDate        DateTime
+  governorate         String
+  address             String
+  latitude            Float?
+  longitude           Float?
+  contactName         String
+  contactPhone        String
+  secondaryPhone      String?
+  isStillWithReporter Boolean?
+  transferredTo       String?
+  transferredAt       DateTime?
+  isUrgent            Boolean         @default(false)
+  isArchived          Boolean         @default(false)
+  archivedAt          DateTime?
+  closureReason       String?
+  reporterId          String
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+  reporter            User            @relation("ReporterReports", fields: [reporterId], references: [id], onDelete: Restrict)
+  photos              ReportPhoto[]
+  history             StatusHistory[]
+  sightings           Sighting[]
+  missingMatches      Match[]         @relation("MissingReport")
+  foundMatches        Match[]         @relation("FoundReport")
+  messages            Message[]
+
+  @@index([status, createdAt])
+  @@index([reportType, status])
+  @@index([governorate, gender, age])
+  @@index([reporterId, createdAt])
+}
+
+model ReportYearCounter {
+  year      Int      @id
+  counter   Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+model ReportPhoto {
+  id        String   @id @default(uuid())
+  reportId  String
+  fileUrl   String
+  mimeType  String
+  sizeBytes Int
+  isPrimary Boolean  @default(false)
+  createdAt DateTime @default(now())
+  report    Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@index([reportId])
+}
+
+model StatusHistory {
+  id          String        @id @default(uuid())
+  reportId    String
+  fromStatus  ReportStatus?
+  toStatus    ReportStatus
+  note        String?
+  changedById String
+  createdAt   DateTime      @default(now())
+  report      Report        @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  changedBy   User          @relation("StatusChanger", fields: [changedById], references: [id], onDelete: Restrict)
+
+  @@index([reportId, createdAt])
+}
+
+model Sighting {
+  id        String   @id @default(uuid())
+  reportId  String
+  address   String
+  latitude  Float?
+  longitude Float?
+  seenAt    DateTime
+  note      String?
+  addedById String
+  createdAt DateTime @default(now())
+  report    Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  addedBy   User     @relation(fields: [addedById], references: [id], onDelete: Restrict)
+
+  @@index([reportId, seenAt])
+}
+
+model Match {
+  id              String      @id @default(uuid())
+  missingReportId String
+  foundReportId   String
+  score           Int
+  scoreBreakdown  Json
+  status          MatchStatus @default(PENDING_REVIEW)
+  reviewedById    String?
+  reviewedAt      DateTime?
+  reviewNote      String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  missingReport   Report      @relation("MissingReport", fields: [missingReportId], references: [id], onDelete: Cascade)
+  foundReport     Report      @relation("FoundReport", fields: [foundReportId], references: [id], onDelete: Cascade)
+  reviewedBy      User?       @relation("MatchReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@unique([missingReportId, foundReportId])
+  @@index([status, score])
+}
+
+model Message {
+  id        String   @id @default(uuid())
+  reportId  String
+  senderId  String
+  content   String   @db.VarChar(1000)
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  report    Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  sender    User     @relation(fields: [senderId], references: [id], onDelete: Restrict)
+
+  @@index([reportId, createdAt])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  type      String
+  title     String
+  body      String
+  linkPath  String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+}
+
+model ActivityLog {
+  id         String   @id @default(uuid())
+  actorId    String
+  action     String
+  entityType String
+  entityId   String
+  summary    String
+  createdAt  DateTime @default(now())
+  actor      User     @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([createdAt])
+}
+
+model LoginAttempt {
+  id        String   @id @default(uuid())
+  ipHash    String
+  createdAt DateTime @default(now())
+
+  @@index([ipHash, createdAt])
+}
