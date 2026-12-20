@@ -1,0 +1,12 @@
+{
+  "name": "@workspace/athar",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pnpm --dir ../../frontend run dev",
+    "build": "pnpm --dir ../../frontend run build",
+    "serve": "pnpm --dir ../../frontend run serve",
+    "typecheck": "pnpm --dir ../../frontend run typecheck"
+  }
+}
